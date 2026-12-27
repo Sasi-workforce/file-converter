@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>File converter</title>
+<meta name="description" content="Convert between PDF, Word, Excel, PowerPoint, EPUB, Markdown, HTML, text and pictures. Sign, shrink, merge and read scans. Runs on your device.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="theme-color" content="#d3cbb8">
+<style>@font-face{font-family:"Archivo";font-weight:400 800;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}@font-face{font-family:"Michroma";font-weight:400;font-display:swap;src:url(fonts/michroma.woff2) format("woff2")}@font-face{font-family:"VT323";font-weight:400;font-display:swap;src:url(fonts/vt323.woff2) format("woff2")}</style>
+<style>
+/* Direction: a 1970s office photocopier. Putty plastic housing, dark key panel, green glass,
+   lamps that light when a key is in, and coloured copy paper. Motion: scan light and paper slip only. */
+:root{color-scheme:light dark;
+--case:light-dark(#d3cbb8,#3d3933);--case2:light-dark(#e4dccb,#4d4840);--case3:light-dark(#bdb39d,#2c2925);--seam:light-dark(#8f866f,#191715);
+--ink:light-dark(#231f1b,#f0e9db);--soft:light-dark(#524a3e,#c4bba8);
+--panel:#2b2724;--well:#171412;--legend:#efe8d9;--dim:#bdb4a2;--edge:#5a534a;
+--key:#dcd4c2;--key2:#aaa08a;--keyink:#231f1b;
+--glass:light-dark(#4a625a,#22302c);--glass2:light-dark(#5c766d,#2c3d38);
+--lamp:#5cf09a;--off:#5f6b52;--go:#17803f;--go2:#0c4f26;--stop:#c0341d;--stop2:#7a1c0d;
+--lcd:#a9b996;--lcdink:#192213;--bad:light-dark(#96190b,#ffb4a4);--sheet:#f3c93f;
+--serif:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;--sans:var(--serif);--plate:"Michroma","Eurostile","Archivo",sans-serif;--dot:"VT323","Courier New",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--case);color:var(--ink);font:16px/1.45 var(--sans);overflow-x:clip}
+.wrap{max-width:1340px;margin:auto;padding-inline:max(16px,3.4vw)}
+h1,h2,h3{font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid light-dark(#0b5c56,#7fe3d6);outline-offset:3px}
+[hidden]{display:none!important}
+/* a moulded push key: it sits proud, and goes in when pressed */
+.btn,.key{min-height:44px;padding:8px 14px;border:0;border-radius:5px;background:var(--key);color:var(--keyink);font-weight:600;box-shadow:inset 0 1px 0 #fff9,inset 0 -1px 0 #0002,0 3px 0 var(--key2),0 4px 0 1px #0005}
+.btn:not(:disabled):active,.key:active{transform:translateY(3px);box-shadow:inset 0 2px 3px #0005,0 0 0 1px #0005}
+.btn:not(:disabled):hover{background:#ebe4d4}.btn:disabled{color:#231f1b80}
+.btn.main{background:var(--go);color:#fff;box-shadow:inset 0 1px 0 #fff5,0 3px 0 var(--go2),0 4px 0 1px #0005}.btn.main:not(:disabled):hover{background:#1b944a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--case2);border-bottom:3px solid var(--seam);box-shadow:inset 0 2px 0 #fff6}
+.lid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 40px;align-items:end;padding-top:20px}
+.name{padding-bottom:22px}
+h1{display:inline-block;font:400 clamp(23px,5.2vw,54px)/1 var(--plate);letter-spacing:-.03em;color:#f4eee1;background:#1d1a18;padding:.42em .6em .5em;border-radius:6px;box-shadow:inset 0 0 0 2px #1d1a18,inset 0 0 0 3px #a49b88,0 1px 0 #fff8;white-space:nowrap}
+.name p{margin:16px 0 0;max-width:54ch}#install{margin-top:14px}
+.feed{display:block;width:100%;height:auto}
+.deck{background:var(--case3);border-bottom:2px solid var(--seam);box-shadow:inset 0 3px 5px #0003}
+#jobs{display:flex;overflow-x:auto;gap:9px;padding:10px 2px 15px;scrollbar-width:none}
+#jobs button{flex:none;white-space:nowrap}
+@media(max-width:820px){.lid{grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:0 16px}}
+@media(max-width:640px){.lid{display:block;padding-top:14px}.feed{display:none}.name{padding-bottom:16px}.name p{margin-top:12px}}
+</style>
+<header>
+  <div class="wrap lid"><div class="name"><h1>File converter</h1><p>Put files on the glass, arrange and mark up the pages, choose a format and press the green key. It all happens on your device, so your files are never uploaded.</p><button class="key" id="install" hidden>Install this app</button></div><svg class="feed" viewBox="0 0 440 168" aria-hidden="true"><path d="M52 126 104 10h232l52 116z" fill="var(--case3)" stroke="var(--seam)" stroke-width="2"/><path d="M104 126 142 24h176l36 102z" fill="#9fd0df"/><path d="M98 126 134 31h176l38 95z" fill="#f2a7b5"/><path d="M94 126 128 38h176l40 88z" fill="#f3c93f"/><path d="M88 126 121 46h178l37 80z" fill="#fff"/><path d="M136 62h92M132 74h150M128 86h158M124 98h140M119 110h158" stroke="#4b4640" stroke-width="3" fill="none"/><path d="M14 168v-42q0-12 12-12h388q12 0 12 12v42z" fill="var(--case)" stroke="var(--seam)" stroke-width="2"/><path d="M16 127q0-11 11-11h386q11 0 11 11" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><rect x="70" y="121" width="300" height="8" rx="4" fill="#14110f"/><path d="M296 142h104M296 149h104M296 156h104" stroke="var(--seam)" stroke-width="3"/><circle cx="44" cy="149" r="6" fill="#5cf09a" stroke="#231f1b" stroke-width="2.5"/><rect x="62" y="143" width="46" height="12" rx="2" fill="#231f1b"/></svg></div>
+  <nav class="deck" aria-label="Common jobs"><div class="wrap"><div id="jobs"></div></div></nav>
+</header>
+
+<style>
+main{padding-top:20px;padding-bottom:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) clamp(296px,31vw,384px);gap:24px clamp(18px,2.4vw,34px);align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:12px 9px;align-items:center}
+.pick{height:44px;border:0;border-radius:5px;background:var(--key);color:var(--keyink);color-scheme:light;padding:0 8px;font-weight:600;max-width:150px;box-shadow:inset 0 1px 0 #fff9,0 3px 0 var(--key2),0 4px 0 1px #0005}
+.zoom{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px;font-weight:600}
+/* a slide lever for how large the pages look */
+.zoom input{appearance:none;width:130px;height:44px;background:linear-gradient(var(--well),var(--well)) center/100% 8px no-repeat;margin:0;cursor:pointer}
+.zoom input::-webkit-slider-thumb{appearance:none;width:18px;height:32px;border-radius:3px;background:linear-gradient(90deg,var(--key) 42%,#231f1b 42% 58%,var(--key) 58%);box-shadow:0 2px 0 1px #0006}
+.zoom input::-moz-range-thumb{width:18px;height:32px;border:0;border-radius:3px;background:linear-gradient(90deg,#dcd4c2 42%,#231f1b 42% 58%,#dcd4c2 58%)}
+.count{font-weight:600;white-space:nowrap}
+#selbar{display:flex;overflow-x:auto;scrollbar-width:none;align-items:center;margin-top:16px;background:var(--panel);color:var(--legend);padding:0 6px 0 14px;border-radius:5px}
+#selbar b{flex:none;margin-right:auto;padding:12px 12px 12px 0;white-space:nowrap;color:var(--lamp)}
+#selbar button{flex:none;white-space:nowrap;border:0;background:none;min-height:46px;padding:0 10px;font-weight:600}#selbar button:hover{color:var(--lamp)}
+#selbar :focus-visible{outline-color:var(--lamp);outline-offset:-3px}
+.errs{margin:0;padding:0;list-style:none}
+.errs li{padding:10px 0;color:var(--bad);font-weight:600;overflow-wrap:anywhere}.errs li:first-child{margin-top:12px}.errs li+li{border-top:1px solid var(--seam)}
+.errs form{display:flex;gap:10px;margin-top:8px;max-width:420px}.errs input{flex:1;height:44px;border:2px solid var(--seam);background:light-dark(#fff,#171412);color:var(--ink);border-radius:4px;padding:0 10px;font-weight:400}
+/* the glass, in its frame, with the size scale along the edge */
+.bed{margin-top:20px;background:#24211e;border-radius:10px;padding:0 13px 13px;box-shadow:inset 0 2px 4px #000a,0 1px 0 #fff7;position:relative}
+.scale{height:34px;display:flex;align-items:center;gap:0;color:#d8d0bf;font-size:13px;font-weight:600;overflow:hidden;background:repeating-linear-gradient(90deg,#a79e8b 0 1px,#0000 1px 11px) 0 100%/100% 7px no-repeat}
+.scale span{flex:none;width:25%;padding-left:2px;margin-top:-6px;white-space:nowrap}
+.glass{position:relative;min-height:440px;padding:14px 18px 22px;background:linear-gradient(118deg,var(--glass) 0 34%,var(--glass2) 34% 43%,var(--glass) 43% 48%,var(--glass2) 48% 51%,var(--glass) 51%);color:#fff;box-shadow:inset 0 3px 10px #0008;overflow:hidden}
+.glass :focus-visible{outline-color:#fff}
+.glass::after{content:"";position:absolute;inset:0 auto 0 -16%;width:16%;background:linear-gradient(90deg,#0000,#e9ffd9cc 45%,#fff 50%,#e9ffd9cc 55%,#0000);opacity:0;pointer-events:none;z-index:2}
+.busy .glass::after{opacity:1;animation:scan 2.3s cubic-bezier(.45,.05,.55,.95) infinite alternate}
+@keyframes scan{to{transform:translateX(725%)}}
+.note{margin:0 0 6px;font-weight:500}
+#sheets{--w:clamp(136px,14.4vw,190px);list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--w),100%),1fr));gap:26px 18px}
+#sheets li{display:flex;flex-direction:column;justify-content:end;content-visibility:auto;contain-intrinsic-size:auto 340px}
+.look{border:0;padding:5px;background:none;height:calc(var(--w)*1.44);display:flex;align-items:end;justify-content:center;width:100%}
+.look canvas{display:block;max-width:100%;max-height:100%;background:#fff;box-shadow:0 1px 2px #0009,0 5px 12px #0006}
+.look:focus-visible{outline:0}.look:focus-visible canvas{outline:3px solid #fff;outline-offset:3px}
+.look .wait{width:72%;height:88%;background:#fff3}
+.cap{display:flex;gap:8px;align-items:center;margin-top:5px;min-height:36px;cursor:pointer}
+.cap input{width:20px;height:20px;margin:0;flex:none;accent-color:#17803f}
+.cap b{font-size:19px;line-height:1}
+.cap span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;margin-inline:-6px}
+.tools button{flex:1;height:44px;border:0;background:none;border-radius:4px;display:grid;place-items:center;padding:0}
+.tools button:disabled{opacity:.4}.tools button:not(:disabled):hover{background:#0004}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+li.on canvas{outline:4px solid var(--lamp)}li.off .look{opacity:.4}
+li.drag{opacity:.35}li.into{box-shadow:-10px 0 0 -6px var(--lamp)}
+.empty{min-height:400px;border:2px dashed #ffffff8c;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;width:100%;background:none;border-radius:4px}
+.empty strong{font:400 clamp(20px,2.6vw,32px)/1.15 var(--plate)}.empty span{max-width:44ch}.empty:hover{background:#0002}
+body.over .bed{outline:4px solid var(--lamp);outline-offset:3px}
+</style>
+<main class="wrap" id="main">
+<section id="left" aria-label="Pages">
+  <div class="bar">
+    <button class="btn main" id="add">Add files</button>
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="redo" disabled>Redo</button>
+    <select class="pick" id="pagesDo" aria-label="Page actions"><option value="">Pages</option><option value="all">Select all</option><option value="odd">Select odd</option><option value="even">Select even</option><option value="flip">Swap selection</option><option value="blank">Add a blank page</option><option value="back">Reverse the order</option><option value="sort">Sort by file name</option><option value="clear">Clear everything</option></select>
+    <label class="zoom">View size<input type="range" id="zoom" min="110" max="380" value="190"></label>
+    <input type="file" id="file" multiple hidden>
+  </div>
+  <div id="selbar" hidden><b id="selN"></b><button data-s="turn">Rotate</button><button data-s="dup">Duplicate</button><button data-s="front">To front</button><button data-s="end">To end</button><button data-s="only">Keep only these</button><button data-s="cut">Remove</button><button data-s="none">Done</button></div>
+  <ul class="errs" id="errs"></ul>
+  <div class="bed"><div class="scale" aria-hidden="true"><span>A5</span><span>A4</span><span>Letter</span><span>Legal</span></div><div class="glass">
+  <p class="note" id="sample" role="status">Warming up the sample pages.</p>
+  <button class="empty" id="empty" hidden><strong>Drop files on the glass</strong><span>or click to choose. PDF, Word, Excel, PowerPoint, EPUB, Markdown, web pages, text, phone photos, scans and zips all work.</span></button>
+  <ol id="sheets"></ol>
+  </div></div>
+</section>
+
+<style>
+#ticket{color-scheme:dark;background:var(--panel);color:var(--legend);padding:0 16px;border-radius:10px;position:sticky;top:12px;box-shadow:inset 0 1px 0 #fff3,inset 0 0 0 1px #000,0 2px 0 var(--seam),0 6px 14px #0005}
+#ticket :focus-visible{outline-color:var(--lamp)}
+/* message display */
+.disp{position:sticky;top:0;z-index:2;background:var(--panel);margin-inline:-16px;padding:16px 16px 12px;border-radius:10px 10px 0 0}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:4px;padding:9px 12px 11px;min-height:78px;box-shadow:inset 0 3px 5px #0007,0 0 0 5px var(--well),0 0 0 6px #6b6358;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#out{margin:0;font:400 22px/1.04 var(--dot);overflow-wrap:anywhere}#out:empty::before{content:"Ready."}
+.lcd:has(.bad){background:#e8a58f}
+progress{width:100%;height:12px;appearance:none;border:0;background:#19221326;display:block}
+progress::-webkit-progress-bar{background:#19221326}progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#192213 0 8px,#0000 8px 11px)}progress::-moz-progress-bar{background:repeating-linear-gradient(90deg,#192213 0 8px,#0000 8px 11px)}
+/* finished work comes out of this slot */
+.slot{margin-top:14px;border-top:7px solid #0d0b0a;border-radius:3px;overflow:hidden;padding-inline:10px}
+.slip{background:#fff;color:#17171a;padding:14px 14px 16px;animation:feed .7s steps(14) both}
+@keyframes feed{from{transform:translateY(-100%)}}
+.slip b{display:block;overflow-wrap:anywhere;margin-bottom:10px}.slip>div{display:flex;gap:9px;flex-wrap:wrap}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+/* a rocker switch for the machine noises */
+.keys{position:relative}
+.snd{position:absolute;right:0;top:-10px;z-index:1;display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer}
+.snd input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.snd i{width:46px;height:24px;border-radius:4px;background:linear-gradient(90deg,var(--key) 50%,#8f8672 50%);box-shadow:0 0 0 2px #0d0b0a,0 0 0 3px #6b6358,inset 0 -2px 0 #0003;position:relative}
+.snd i::after{content:"";position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#5d5647}
+.snd input:checked+i{background:linear-gradient(90deg,#8f8672 50%,var(--go) 50%)}.snd input:checked+i::after{background:#eafff0;box-shadow:0 0 7px 2px #7dffb4}
+.snd input:focus-visible+i{outline:3px solid var(--lamp);outline-offset:5px}
+#fmts{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;margin-top:4px}
+.fmt{display:block;position:relative}.fmt:first-of-type{grid-column:1/-1}
+.fmt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.fmt span{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:5px;background:var(--key);color:var(--keyink);font-weight:600;font-size:17px;box-shadow:inset 0 1px 0 #fff9,0 3px 0 var(--key2),0 4px 0 1px #000;white-space:nowrap}
+.fmt span::before{content:"";width:11px;height:11px;flex:none;border-radius:50%;background:var(--off);box-shadow:inset 0 1px 2px #000a,0 0 0 2px #231f1b}
+.fmt:first-of-type span{min-height:54px;font-size:25px;font-weight:700}
+.fmt small{margin-left:auto;font-size:14px;font-weight:500;white-space:normal;text-align:end}
+.fmt:hover span{background:#ebe4d4}
+.fmt input:checked+span{background:#c3baa6;transform:translateY(3px);box-shadow:inset 0 3px 5px #0006,0 0 0 1px #000}
+.fmt input:checked+span::before{background:#eafff0;box-shadow:0 0 0 2px #231f1b,0 0 0 4px #18a552,0 0 14px 5px #3df08a}
+.fmt input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:3px}
+.opts{display:grid;gap:13px;margin-top:22px;padding-bottom:16px}
+.f{display:grid;gap:5px;font-size:14px;font-weight:500}
+.f input,.f select{width:100%;height:44px;border:1px solid var(--edge);background:var(--well);color:var(--legend);border-radius:4px;padding:0 10px;font-size:16px;font-weight:400;box-shadow:inset 0 2px 4px #000}
+.f option{background:#171412;color:#efe8d9}.f input::placeholder{color:#a59c8a}
+.f input[aria-invalid=true]{border:2px solid #ff8a70}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:#3ad07a;margin:0;flex:none}
+.hint{margin:0;font-size:14px;color:var(--dim)}
+#rangeMsg{color:#ffb4a4}
+details{border-top:1px solid var(--edge)}details+details{margin-top:-13px;border-bottom:1px solid var(--edge)}
+summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1}details[open] summary::after{content:"\2212"}
+summary i{font-style:normal;color:var(--lamp);margin-left:auto;margin-right:10px}
+details>div{display:grid;gap:12px;padding-bottom:16px}
+.start{position:sticky;bottom:0;z-index:2;background:var(--panel);margin-inline:-16px;padding:12px 16px 18px;border-top:1px solid #000;border-radius:0 0 10px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.count.led{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--dim)}
+.led div{background:#160a08;border-radius:4px;padding:7px 8px;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6b6358}.led svg{display:block;height:34px;width:auto}
+.led .a{fill:#ff5736}.led .z{fill:#ff573618}
+#go{min-height:66px;border:0;border-radius:33px;padding:8px 18px;background:var(--go);color:#fff;font-weight:700;font-size:clamp(18px,1.7vw,21px);line-height:1.1;box-shadow:inset 0 2px 1px #fff6,inset 0 -3px 6px #0004,0 5px 0 var(--go2),0 6px 0 2px #000}
+#go:not(:disabled):hover{background:#1b944a}#go:not(:disabled):active{transform:translateY(5px);box-shadow:inset 0 3px 6px #0007,0 0 0 2px #000}
+#go:disabled{background:#4a5a4b;color:#e3dccd;box-shadow:inset 0 2px 1px #fff3,0 5px 0 #27302a,0 6px 0 2px #000}
+.busy #go,.busy #go:hover{background:var(--stop);box-shadow:inset 0 2px 1px #fff6,0 5px 0 var(--stop2),0 6px 0 2px #000}
+@media(max-width:900px){.pick{max-width:90px}}
+@media(min-width:641px){#ticket{max-height:calc(100dvh - 24px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#6b6358 #0000}}
+@media(max-width:640px){
+main{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:16px}
+#ticket{position:static;margin-inline:-6px}
+.bed{margin-inline:-6px;padding:0 9px 9px}.glass{padding:12px 12px 16px;min-height:0}
+#sheets{--w:176px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:-12px;padding:2px 12px 8px}
+#sheets li{flex:0 0 190px;scroll-snap-align:center;content-visibility:visible}
+.bar .btn{padding-inline:12px}.zoom{display:none}.pick{max-width:none;flex:1}
+.start{position:static}#go{font-size:20px}
+}
+</style>
+<form id="ticket" aria-label="Control panel">
+  <div class="disp"><div class="lcd"><p id="out" role="status"></p><progress id="prog" max="1" value="0" hidden></progress></div>
+  <div class="slot" id="after" hidden><div class="slip"><b id="slip"></b><div><button type="button" class="btn" id="again">Save again</button><button type="button" class="btn" id="copy" hidden>Copy text</button></div></div></div></div>
+  <div class="keys"><label class="snd"><input type="checkbox" role="switch" id="sound">Sound<i></i></label>
+  <fieldset id="fmts"><legend>Convert to</legend></fieldset></div>
+  <div class="opts">
+    <label class="f" data-for="pdf">File size<select id="size"><option value="full">Original quality</option><option value="mid">Smaller, good for email</option><option value="low">Smallest, for upload limits</option><option value="flat">Flatten, every page a picture</option></select></label>
+    <label class="f" data-for="docx">Word pages<select id="wmode"><option value="text">Editable text, tables and pictures</option><option value="pic">Exact look, as pictures</option></select></label>
+    <label class="f" data-for="xlsx">What to export<select id="xmode"><option value="tables">Tables only</option><option value="all">Everything on the page</option></select></label>
+    <label class="f" data-for="md">Pictures<select id="mdpics"><option value="off">Leave out</option><option value="zip">Include, in a zip</option></select></label>
+    <label class="f" data-for="png jpg webp">Resolution<select id="dpi"><option value="auto">Automatic, pictures at full size</option><option value="96">96 dpi, for screens</option><option value="150">150 dpi, for documents</option><option value="300">300 dpi, for print</option><option value="600">600 dpi, for fine detail</option></select></label>
+    <div class="two" data-for="png jpg webp"><label class="f">Colour<select id="tone"><option value="color">Colour</option><option value="grey">Grey</option><option value="bw">Black and white</option></select></label><label class="f">Pages<select id="pmode"><option value="each">One picture each</option><option value="tall">One tall picture</option></select></label></div>
+    <label class="f" data-for="pdf">Text in pictures and scans<select id="ocrp"><option value="off">Leave as it is</option><option value="scan">Make scans searchable</option><option value="all">Read every page again</option></select></label>
+    <label class="f" data-for="docx xlsx txt md html epub">Text in pictures and scans<select id="ocr"><option value="scan">Read scanned pages</option><option value="all">Read every page as a picture</option><option value="off">Skip</option></select></label>
+    <label class="f" id="langBox">Language on the page<select id="lang"></select></label>
+    <label class="f" data-for="pdf docx xlsx pptx epub md html txt">Save as<select id="join"><option value="one">One file</option><option value="file">One for each original, zipped</option><option value="page">One for each page, zipped</option></select></label>
+    <div class="two"><label class="f">Pages<input id="range" placeholder="All, or 1-3, 5" autocomplete="off" aria-describedby="rangeMsg"></label><label class="f">File name<input id="name" autocomplete="off" maxlength="120"></label></div>
+    <p class="hint" id="rangeMsg" hidden></p>
+    <label class="ck" data-for="docx md html txt xlsx"><input type="checkbox" id="trim" checked>Leave out repeated headers and page numbers</label>
+    <details id="dPaper"><summary>Paper, type and layout<i></i></summary><div>
+      <label class="f" data-for="pdf">Pages on each sheet<select id="sheet"><option value="keep">Keep every page as it is</option><option value="one">Fit every page to the paper below</option><option value="two">Two to a sheet</option><option value="four">Four to a sheet</option><option value="booklet">Booklet, to fold</option></select></label>
+      <label class="f">Paper<select id="paper"><option value="letter">Letter</option><option value="a4">A4</option><option value="legal">Legal</option><option value="a5">A5</option></select></label>
+      <label class="f">Picture pages<select id="imgfit"><option value="match">Page matches the picture</option><option value="fit">Fit the picture on the paper</option></select></label>
+      <div class="two"><label class="f">Typeface<select id="face"><option value="serif">Serif</option><option value="sans">Sans</option></select></label><label class="f">Text size<select id="tsize"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></label></div>
+      <p class="hint">Typeface and text size apply to Word, spreadsheet, book, Markdown and text files you add.</p>
+    </div></details>
+    <details id="dStamp" data-for="pdf"><summary>Numbers, watermark, password<i></i></summary><div>
+      <div class="two"><label class="f">Page numbers<select id="nums"><option value="none">None</option><option value="n">1</option><option value="of">1 of 9</option><option value="dash">– 1 –</option></select></label><label class="f">Start at<input id="numstart" type="number" inputmode="numeric" value="1" min="0" max="99999"></label></div>
+      <label class="f" id="posBox">Position<select id="numpos"><option value="bc">Bottom centre</option><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tc">Top centre</option></select></label>
+      <label class="f">Watermark<input id="mark" maxlength="40" placeholder="Draft" autocomplete="off"></label>
+      <label class="f">Password to open<input id="pass" type="password" autocomplete="new-password" maxlength="120"></label>
+      <label class="ck"><input type="checkbox" id="passShow">Show the password</label>
+      <p class="hint">Keep the password somewhere safe. Nobody can recover it for you.</p>
+    </div></details>
+  </div>
+  <div class="start"><div class="count led" id="count" role="status"></div><button id="go" disabled>Loading</button></div>
+</form>
+</main>
+
+<style>
+/* the instruction sheet: black toner on goldenrod copy paper */
+#keeps{background:var(--sheet);color:#1a1712;padding-block:clamp(36px,5vw,68px);border-top:3px solid var(--seam)}
+#keeps h2{font:400 clamp(22px,4vw,44px)/1.1 var(--plate);letter-spacing:-.02em;margin-bottom:26px}
+table.k{border-collapse:collapse;width:100%}
+.k th,.k td{text-align:start;vertical-align:top;padding:13px 20px 13px 0;border-top:2px solid #1a1712}
+.k thead th{border:0;font-size:15px;font-weight:600;padding-block:0 8px}
+.k tbody th{font-size:20px;line-height:1.2;font-weight:700}
+.fine{columns:2 320px;column-gap:44px;margin-top:22px;border-top:2px solid #1a1712;padding-top:22px}.fine p{margin:0 0 14px;break-inside:avoid}
+#keeps :focus-visible{outline-color:#1a1712}
+@media(max-width:640px){.k thead{display:none}.k tr{display:grid;border-top:2px solid #1a1712;padding-block:14px}.k th,.k td{border:0;padding:3px 0}.k td::before{content:attr(data-l) ": ";font-weight:700}}
+</style>
+<section id="keeps"><div class="wrap">
+  <h2>What carries over</h2>
+  <table class="k"><thead><tr><th scope="col">Format</th><th scope="col">Kept</th><th scope="col">Lost</th></tr></thead><tbody>
+  <tr><th scope="row">PDF</th><td data-l="Kept">Pages are copied as they are, with sharp text, links, bookmarks and fillable forms.</td><td data-l="Lost">Digital signatures, attachments and scripts. On shared sheets, links too.</td></tr>
+  <tr><th scope="row">Word</th><td data-l="Kept">Headings, lists, tables, pictures, bold, italic, links and page breaks.</td><td data-l="Lost">Fonts, text colour and exact spacing. Columns run one after the other.</td></tr>
+  <tr><th scope="row">Excel</th><td data-l="Kept">Tables with real numbers, money and percentages. A table that runs over pages is joined.</td><td data-l="Lost">Formulas, merged cells and charts.</td></tr>
+  <tr><th scope="row">PowerPoint</th><td data-l="Kept">The exact look, one picture slide for each page.</td><td data-l="Lost">Editable text on the slides.</td></tr>
+  <tr><th scope="row">EPUB, HTML</th><td data-l="Kept">Text that reflows, headings, tables, links and pictures.</td><td data-l="Lost">Page layout and fonts.</td></tr>
+  <tr><th scope="row">Markdown, Text</th><td data-l="Kept">The words in reading order. Markdown also keeps headings, lists, tables and links.</td><td data-l="Lost">Everything visual.</td></tr>
+  <tr><th scope="row">PNG, JPG, WebP</th><td data-l="Kept">The exact look of every page.</td><td data-l="Lost">Selectable text.</td></tr>
+  </tbody></table>
+  <div class="fine">
+  <p>Reading scans works in English, Spanish, French, German, Tamil and Hindi. The first use loads a reading model of 1 to 8 MB. Check names and numbers afterwards, because a poor scan can be misread.</p>
+  <p>Blacking out is real. A page with a black or white cover is saved as a flat picture, and any line a cover touches is left out of Word, Excel and text files.</p>
+  <p>Word, spreadsheet, book, Markdown, web and text files are set fresh in plain type, so their own fonts and margins are not kept. Slides are drawn in place, without charts and effects.</p>
+  <p>Letters the PDF fonts lack, such as Tamil or Chinese, are drawn as pictures with real text underneath, so they can still be searched and copied.</p>
+  </div>
+</div></section>
+
+<style>
+dialog{border:0;padding:0;background:var(--case);color:var(--ink);border-radius:10px;overflow:hidden;width:min(1180px,96vw);height:min(960px,96dvh);max-width:none;max-height:none}
+dialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+dialog::backdrop{background:#000a}
+.etop{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.etop .count{margin-inline:6px auto}.etop .count{white-space:nowrap}.etop .btn{flex:none;display:grid;place-items:center;min-width:44px}
+#etools{display:flex;overflow-x:auto;gap:7px;background:var(--panel);padding:10px 12px 15px;scrollbar-width:none}
+#etools button{flex:1 0 70px;min-height:56px;border:0;border-radius:5px;background:var(--key);color:var(--keyink);box-shadow:inset 0 1px 0 #fff9,0 3px 0 var(--key2),0 4px 0 1px #000;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;white-space:nowrap}
+#etools button:hover{background:#ebe4d4}#etools button[aria-pressed=true]{background:var(--go);color:#fff;transform:translateY(3px);box-shadow:inset 0 3px 5px #0007,0 0 0 1px #000}
+#etools :focus-visible{outline-color:var(--lamp);outline-offset:2px}
+.stage{background:var(--glass);box-shadow:inset 0 3px 10px #0008;overflow:auto;padding:16px;display:grid;justify-items:center;align-items:start;position:relative}
+#paperbox{position:relative;width:max-content;touch-action:none;background:#fff;box-shadow:0 1px 2px #0009,0 6px 16px #0007;flex:none}
+#paperbox canvas{display:block;position:absolute;inset:0}#paperbox canvas:first-child{position:static}
+#paperbox textarea{position:absolute;border:1px dashed #0b7a75;background:#ffffffd9;color:#17171a;padding:0;margin:0;resize:none;overflow:hidden;line-height:1.25;outline:0;white-space:pre;min-width:60px;transform-origin:0 0}
+.eopt{min-height:64px;font-weight:500;padding-bottom:8px!important;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px 0;font-size:15px}
+.eopt label{display:flex;gap:8px;align-items:center}.eopt input[type=range]{width:110px;accent-color:#17803f}
+.eopt input[type=search]{height:44px;border:2px solid var(--seam);background:light-dark(#fff,#171412);border-radius:2px;padding:0 10px;font-size:16px;width:180px}
+.sw{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}.sw::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid var(--case2);outline:1px solid var(--seam)}.sw[aria-pressed=true]::before{outline:3px solid var(--go)}
+#signbox{position:absolute;inset:auto 0 0 0;margin:auto;width:min(560px,100%);background:var(--case2);padding:16px;border-top:4px solid var(--seam);z-index:3;display:grid;gap:10px}
+#signbox h3{font-size:26px}#pad{width:100%;height:170px;background:#fff;border:2px solid var(--seam);touch-action:none;display:block;cursor:crosshair}
+@media(max-width:640px){dialog{width:100vw;height:100dvh}.etop{padding:8px}.etop .btn{padding-inline:10px}.etop{flex-wrap:nowrap;gap:6px}.etop .count{font-size:17px}.stage{padding:10px}}
+</style>
+<dialog id="dlg" aria-label="Mark up a page">
+  <div class="etop"><button class="btn" id="prev" aria-label="Previous page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><button class="btn" id="next" aria-label="Next page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button><span class="count" id="dlgn"></span><button class="btn" id="eundo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/></svg></button><button class="btn" id="zout" aria-label="Zoom out">&minus;</button><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn main" id="close">Done</button></div>
+  <div><div id="etools" role="toolbar" aria-label="Tools"></div>
+  <div class="eopt" id="eopt"><span id="ehint"></span><span id="eink" style="display:flex"></span><label id="esizeBox">Size<input type="range" id="esize" min="6" max="60" value="14"></label><button class="btn" id="edel" hidden>Delete</button><span id="efind" style="display:flex;gap:8px"><input type="search" id="find" placeholder="Find a word" aria-label="Find words to black out" autocomplete="off"><button class="btn" id="findgo">Black out all</button></span></div></div>
+  <div class="stage" id="stage"><div id="paperbox"><canvas id="base"></canvas><canvas id="over" tabindex="0" aria-label="Page"></canvas></div>
+  <div id="signbox" hidden><h3>Draw your signature</h3><canvas id="pad"></canvas><div class="bar"><button class="btn main" id="signuse">Use it</button><button class="btn" id="signclear">Clear</button><button class="btn" id="signfile">Choose a picture</button><button class="btn" id="signno">Cancel</button></div><p class="hint">It stays on this page only and is forgotten when you close it.</p><input type="file" id="signin" accept="image/*" hidden></div></div>
+</dialog>
+
+<script src="js/local.js"></script>
+<script src="js/core.js"></script>
+<script src="js/read.js"></script>
+<script src="js/write.js"></script>
+<script src="js/make.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
